@@ -1,22 +1,88 @@
+# from fastapi import FastAPI
+# from app.api.router import api_router
+# from app.core.config import settings
+# from fastapi.middleware.cors import CORSMiddleware
+# from app.core.logging import logger
+# from contextlib import asynccontextmanager
+
+# logger.info("StudentOS Backend Started")
+# app = FastAPI(
+#     title="StudentOS Backend",
+#     version="0.1.0",
+#     description="Backend API for StudentOS",
+# )
+
+# app = FastAPI(
+#     title=settings.APP_NAME,
+#     version=settings.APP_VERSION,
+#     description="Backend API for StudentOS",
+# )
+
+# app.include_router(api_router, prefix=settings.API_PREFIX)
+
+# app.add_middleware(
+#     CORSMiddleware,
+#     allow_origins=["http://localhost:3000"],
+#     allow_credentials=True,
+#     allow_methods=["*"],
+#     allow_headers=["*"],
+# )
+
+# @asynccontextmanager
+# async def lifespan(app: FastAPI):
+#     logger.info("Starting StudentOS Backend")
+#     yield
+#     logger.info("Stopping StudentOS Backend")
+
+
+# app = FastAPI(
+#     lifespan=lifespan,
+#     title=settings.APP_NAME,
+#     version=settings.APP_VERSION,
+# )
+
+# @app.get("/")
+# async def root():
+#     return {
+#         "message": "Welcome to StudentOS Backend"
+#     }
+from contextlib import asynccontextmanager
+
 from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
+
+from app.api.router import api_router
+from app.core.config import settings
+from app.core.logging import logger
+
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    logger.info("Starting StudentOS Backend")
+    yield
+    logger.info("Stopping StudentOS Backend")
+
 
 app = FastAPI(
-    title="StudentOS Backend",
-    version="0.1.0",
+    title=settings.APP_NAME,
+    version=settings.APP_VERSION,
+    description="Backend API for StudentOS",
+    lifespan=lifespan,
 )
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["http://localhost:3000"],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
+app.include_router(api_router, prefix=settings.API_PREFIX)
 
 
 @app.get("/")
-def root():
+async def root():
     return {
         "message": "Welcome to StudentOS Backend"
-    }
-
-
-@app.get("/health")
-def health():
-    return {
-        "status": "healthy",
-        "service": "StudentOS Backend",
-        "version": "0.1.0",
     }
