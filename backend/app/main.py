@@ -54,6 +54,8 @@ from app.core.exception_handler import register_exception_handlers
 from app.api.router import api_router
 from app.core.config import settings
 from app.core.logging import logger
+from sqlalchemy import text
+from app.db.database import engine
 
 
 @asynccontextmanager
@@ -88,3 +90,15 @@ async def root():
     return {
         "message": "Welcome to StudentOS Backend"
     }
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    logger.info("Starting StudentOS Backend")
+
+    with engine.connect() as connection:
+        result = connection.execute(text("SELECT 1"))
+        logger.info(f"Database Connected: {result.scalar()}")
+
+    yield
+
+    logger.info("Stopping StudentOS Backend")
